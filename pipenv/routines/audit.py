@@ -235,7 +235,10 @@ def do_audit(  # noqa: PLR0913
             )
             sys.exit(1)
 
-        from pipenv.utils.dependencies import requirements_from_lockfile
+        from pipenv.utils.dependencies import (
+            quote_editable_line_for_requirements_file,
+            requirements_from_lockfile,
+        )
 
         lockfile = project.lockfile.load_primary()
         deps = {}
@@ -249,7 +252,9 @@ def do_audit(  # noqa: PLR0913
         tmp_requirements = tempfile.NamedTemporaryFile(
             mode="w", suffix=".txt", prefix="pipenv-audit-", delete=False
         )
-        tmp_requirements.write("\n".join(lines))
+        tmp_requirements.write(
+            "\n".join(quote_editable_line_for_requirements_file(line) for line in lines)
+        )
         tmp_requirements.flush()
         tmp_requirements.close()
         cmd.extend(["-r", tmp_requirements.name])
